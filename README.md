@@ -1,0 +1,1 @@
+Text Auto-Completion using Trie is a Python and Flask-based project that predicts and suggests words as you type. It uses a Trie (prefix tree) for fast prefix search and stores learned words with frequency updates, offering both a command-line and web interface for real-time auto-suggestions.
