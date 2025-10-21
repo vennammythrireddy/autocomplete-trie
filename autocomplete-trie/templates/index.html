@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Auto-Completion (Trie) — Safe Mode</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, Arial, sans-serif; max-width: 720px; margin: 2rem auto; }
+      input { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+      ul { list-style: none; padding: 0; margin-top: 12px; }
+      li { padding: 8px 10px; border-bottom: 1px solid #eee; }
+      .muted { opacity: .65; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>Text Auto-Completion (Trie) — Safe Mode</h1>
+    <p class="muted">Type a prefix (e.g., <b>he</b>). If the API works, suggestions will appear below.</p>
+    <input id="prefix" type="text" placeholder="Type a prefix, e.g., he" autofocus />
+    <ul id="results"></ul>
+
+    <script>
+      (function () {
+        const input = document.getElementById("prefix");
+        const list  = document.getElementById("results");
+
+        function render(items) {
+          list.innerHTML = "";
+          if (!items || !items.length) return;
+          for (const {word, freq} of items) {
+            const li = document.createElement("li");
+            li.textContent = word + "  (freq=" + freq + ")";
+            list.appendChild(li);
+          }
+        }
+
+        async function fetchSuggestions(prefix, k=5) {
+          const url = "/api/suggest?prefix=" + encodeURIComponent(prefix) + "&k=" + k;
+          console.log("[UI] GET", url);
+          try {
+            const res = await fetch(url);
+            console.log("[UI] status", res.status);
+            if (!res.ok) return [];
+            const data = await res.json();
+            console.log("[UI] data", data);
+            return data;
+          } catch (e) {
+            console.error("[UI] fetch error", e);
+            return [];
+          }
+        }
+
+        input.addEventListener("input", async (e) => {
+          const val = e.target.value.trim();
+          if (!val) { list.innerHTML = ""; return; }
+          const data = await fetchSuggestions(val, 5);
+          render(data);
+        });
+
+        console.log("[UI] Safe mode page ready");
+      })();
+    </script>
+  </body>
+</html>
